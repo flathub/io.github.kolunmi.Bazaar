@@ -25,6 +25,8 @@ finish-args:
   # "(x) flatpaks need to be updated" when they in fact don't
   - --system-talk-name=org.freedesktop.Accounts
 cleanup:
+  - /share/zsh
+  - /share/gettext
   - /include
   - /lib/pkgconfig
   - /lib/cmake
@@ -49,7 +51,7 @@ modules:
     sources:
       - type: git
         url: https://gitlab.gnome.org/World/bazaar.git
-        commit: 76fe241ea6fc1a88392b7c5a51245dd3bff13fc4
+        commit: 8367d53aa6f662335add7d8d38015f4f710db850
 
     modules:
       - name: libxmlb
@@ -61,8 +63,8 @@ modules:
         sources:
           - type: git
             url: https://github.com/hughsie/libxmlb.git
-            commit: d942cd68a7d78e35b312b9299e69f68f9cd2e503
-            tag: 0.3.29
+            commit: 35e0ece96ae9438ccdfe9fca5f11c161e396a481
+            tag: 0.3.30
             x-checker-data:
               type: anitya
               project-id: 179028
@@ -73,8 +75,8 @@ modules:
         sources:
           - type: git
             url: https://github.com/yaml/libyaml
-            commit: 2c891fc7a770e8ba2fec34fc6b545c672beb37e6
-            tag: 0.2.5
+            commit: 1ebd83d894d4fc476a23977e85a2164c28aadf6b
+            tag: 0.2.7
             x-checker-data:
               type: anitya
               project-id: 1800
@@ -98,6 +100,7 @@ modules:
         config-opts:
           - -DENABLE_NETWORK=OFF
           - -DENABLE_LIBCLANG=OFF
+          - -DBUILD_TESTING=OFF
         sources:
           - type: git
             url: https://github.com/pantoniou/libfyaml
@@ -123,8 +126,8 @@ modules:
         sources:
           - type: git
             url: https://github.com/ximion/appstream.git
-            commit: ce52fb058e06f1f36320911e93e6773c6e3fe82e
-            tag: v1.2.0
+            commit: 4f00c1b4371dcdb419fbf9aa9e9665f2c6c638a6
+            tag: v1.2.3
             x-checker-data:
               type: anitya
               project-id: 10385
@@ -166,7 +169,7 @@ modules:
           - -Ddocbook_docs=disabled
           - -Dtests=false
           - -Dman=disabled
-          - -Dseccomp=disabled
+          - -Dseccomp=enabled
           - -Dselinux_module=disabled
           - -Dmalcontent=enabled
           - -Dsandboxed_triggers=false
@@ -183,7 +186,6 @@ modules:
           - /lib/systemd
           - /share/dbus-1/interfaces/org.freedesktop.*
           - /share/dbus-1/services/org.freedesktop.*
-          - /share/flatpak/triggers
           - /share/gdm
           - /share/zsh
           - /share/fish
@@ -194,8 +196,8 @@ modules:
         sources:
           - type: git
             url: https://github.com/flatpak/flatpak
-            commit: 8726a5aef7b26dc9574dc0556b3b7e6bd4dd71ec
-            tag: 1.18.2
+            commit: 7a986ba376d9e2fd8857b0afcdf5d171ef733b1f
+            tag: 1.18.6
             x-checker-data:
               type: git
               tag-pattern: ^(1\.[0-8][02468]\..*)$
@@ -227,6 +229,7 @@ modules:
                   # https://github.com/bazaar-org/bazaar/commit/a8e5f9386ae322b5079cdb02076542e0e1f05b5b
                   versions:
                     <: '4'
+
           - name: python3-babel
             buildsystem: simple
             cleanup:
@@ -241,6 +244,10 @@ modules:
                 x-checker-data:
                   type: pypi
                   name: babel
+                  # FIXME: build implodes on newer versions
+                  versions:
+                    <: '2.19'
+
           # needed by flatpak system_helper
           - name: polkit
             buildsystem: meson
@@ -289,8 +296,8 @@ modules:
                 sources:
                   - type: git
                     url: https://github.com/ostreedev/ostree
-                    tag: v2026.4
-                    commit: 4f4445a8912f70c604fa84a057a8f4e904e35a24
+                    tag: v2026.7
+                    commit: 882a60eade8ede3e2978b7e7bf914c6fb6869ddc
                     x-checker-data:
                       type: anitya
                       project-id: 10899
@@ -331,8 +338,8 @@ modules:
                 sources:
                   - type: git
                     url: https://github.com/flatpak/xdg-dbus-proxy
-                    commit: f0fe358bb3a864a722f348cb942f30a29aafb9b2
-                    tag: 0.1.8
+                    commit: 72b40c8f6d9d585cfbdb249690724f740d207087
+                    tag: 0.1.9
                     x-checker-data:
                       type: git
                       url-template: $version
@@ -346,8 +353,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/containers/bubblewrap
-        commit: 2a76602a8c71f36c1527cf9fc3417d9149822e0c
-        tag: v0.12.0
+        commit: 362936aea0d5c6e70f7af75d2d44b5a914cb4ba2
+        tag: v0.13.1
         x-checker-data:
           type: git
           url-template: $version
