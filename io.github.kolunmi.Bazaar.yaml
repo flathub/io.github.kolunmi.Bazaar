@@ -54,6 +54,34 @@ modules:
         commit: 8367d53aa6f662335add7d8d38015f4f710db850
 
     modules:
+      - name: md4c
+        buildsystem: cmake
+        config-opts:
+          - -DBUILD_MD2HTML_EXECUTABLE=Off
+        sources:
+          - type: git
+            url: https://github.com/mity/md4c.git
+            commit: 472c417005c2c71b8617de4f7b8d6b30411d78f4
+            tag: release-0.5.3
+            x-checker-data:
+              type: git
+              tag-pattern: ^release-([\d.]+)$
+      - name: malcontent
+        buildsystem: meson
+        config-opts:
+          - -Dui=disabled
+          - -Dinstalled_tests=false
+        sources:
+          - type: git
+            url: https://gitlab.freedesktop.org/pwithnall/malcontent.git
+            commit: 3ba80995bb25b7aeda7e21d547f9e39ff9a81736
+            tag: 0.12.0
+          - type: shell
+            commands:
+              - sed -i "/subdir('tests')/d" libmalcontent/meson.build
+              - sed -i "/subdir('tests')/d" meson.build
+              - sed -i "/subdir('pam')/d" meson.build
+
       - name: libxmlb
         buildsystem: meson
         config-opts:
@@ -81,19 +109,6 @@ modules:
               type: anitya
               project-id: 1800
               tag-template: $version
-
-      - name: check
-        buildsystem: cmake-ninja
-        cleanup:
-          - '*'
-        sources:
-          - type: git
-            url: https://github.com/libcheck/check
-            tag: 0.15.2
-            commit: 11970a7e112dfe243a2e68773f014687df2900e8
-            x-checker-data:
-              type: git
-              tag-pattern: ^([\d.]+)$
 
       - name: libfyaml
         buildsystem: cmake-ninja
@@ -132,35 +147,6 @@ modules:
               type: anitya
               project-id: 10385
               tag-template: v$version
-
-      - name: md4c
-        buildsystem: cmake
-        config-opts:
-          - -DBUILD_MD2HTML_EXECUTABLE=Off
-        sources:
-          - type: git
-            url: https://github.com/mity/md4c.git
-            commit: 472c417005c2c71b8617de4f7b8d6b30411d78f4
-            tag: release-0.5.3
-            x-checker-data:
-              type: git
-              tag-pattern: ^release-([\d.]+)$
-
-      - name: malcontent
-        buildsystem: meson
-        config-opts:
-          - -Dui=disabled
-          - -Dinstalled_tests=false
-        sources:
-          - type: git
-            url: https://gitlab.freedesktop.org/pwithnall/malcontent.git
-            commit: 3ba80995bb25b7aeda7e21d547f9e39ff9a81736
-            tag: 0.12.0
-          - type: shell
-            commands:
-              - sed -i "/subdir('tests')/d" libmalcontent/meson.build
-              - sed -i "/subdir('tests')/d" meson.build
-              - sed -i "/subdir('pam')/d" meson.build
 
       - name: flatpak
         buildsystem: meson
@@ -221,14 +207,81 @@ modules:
                   type: pypi
                   name: pyparsing
               - type: file
-                url: https://files.pythonhosted.org/packages/69/59/b6fc2188dfc7ea4f936cd12b49d707f66a1cb7a1d2c16172963534db741b/flit_core-3.12.0.tar.gz
-                sha256: 18f63100d6f94385c6ed57a72073443e1a71a4acb4339491615d0f16d6ff01b2
+                url: https://files.pythonhosted.org/packages/d3/8b/0370578a456986d6995344967a479dd5c9d4e064681550c2a9594bb58b4a/flit_core-4.2.0.tar.gz
+                sha256: 84e4e4d8fdd45ba2613800a3ebc6834de26d47ec9746efc3719f94181137b460
                 x-checker-data:
                   type: pypi
                   name: flit_core
-                  # https://github.com/bazaar-org/bazaar/commit/a8e5f9386ae322b5079cdb02076542e0e1f05b5b
-                  versions:
-                    <: '4'
+
+          - name: python3-hatchling
+            buildsystem: simple
+            cleanup:
+              - '*'
+            build-commands:
+              - pip3 install --verbose --exists-action=i --no-index --find-links="file://${PWD}"
+                --prefix=${FLATPAK_DEST} "hatchling" --no-build-isolation
+            sources:
+              - &id001
+                type: file
+                url: https://files.pythonhosted.org/packages/32/64/4afe5dd77b2939a93e8c9513f8082dbd049ecba9c1484a379a0f6ae29d6b/hatchling-1.33.0-py3-none-any.whl
+                sha256: 415290b84f464d2884303fca8974d38e7b85579069fab02a15db0828fbb1446d
+                x-checker-data:
+                  name: hatchling
+                  packagetype: bdist_wheel
+                  type: pypi
+              - &id002
+                type: file
+                url: https://files.pythonhosted.org/packages/f1/d9/7fb5aa316bc299258e68c73ba3bddbc499654a07f151cba08f6153988714/pathspec-1.1.1-py3-none-any.whl
+                sha256: a00ce642f577bf7f473932318056212bc4f8bfdf53128c78bbd5af0b9b20b189
+                x-checker-data:
+                  name: pathspec
+                  packagetype: bdist_wheel
+                  type: pypi
+              - &id003
+                type: file
+                url: https://files.pythonhosted.org/packages/40/9e/2b38731e0fc536806f16490e1a12d7f0dc2a1235aa8cc07bcc75416a7daa/pluggy-1.7.0-py3-none-any.whl
+                sha256: 7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec
+                x-checker-data:
+                  name: pluggy
+                  packagetype: bdist_wheel
+                  type: pypi
+              - &id004
+                type: file
+                url: https://files.pythonhosted.org/packages/30/81/0da8afb52a71d0a4f2bd3152357b1a441e393b286374802b9d3addab4ab5/trove_classifiers-2026.9.21.13-py3-none-any.whl
+                sha256: 8b1ff4f9c191b1040b71c37f1e445ab99732911e3cd91de52838453a854d7a17
+                x-checker-data:
+                  name: trove_classifiers
+                  packagetype: bdist_wheel
+                  type: pypi
+              - &id005
+                type: file
+                url: https://files.pythonhosted.org/packages/c3/49/6b0a22e69c844c0b18cb66c206bdd791693d0cf845badc5f84e6448f2192/tomlkit-0.15.3-py3-none-any.whl
+                sha256: a83ce6de3b648e68dd9b50aabadad749ba823eb58b1d026f3c0a283c4767a9c1
+                x-checker-data:
+                  name: tomlkit
+                  packagetype: bdist_wheel
+                  type: pypi
+            modules:
+              - name: python3-hatch-fancy-pypi-readme
+                buildsystem: simple
+                cleanup:
+                  - '*'
+                build-commands:
+                  - pip3 install --verbose --exists-action=i --no-index --find-links="file://${PWD}"
+                    --prefix=${FLATPAK_DEST} "hatch-fancy-pypi-readme" --no-build-isolation
+                sources:
+                  - type: file
+                    url: https://files.pythonhosted.org/packages/58/b4/ad71e051b34f1935783de37beffee16e343ff2514b204dc515f9e939d4af/hatch_fancy_pypi_readme-25.1.0-py3-none-any.whl
+                    sha256: ce0134c40d63d874ac48f48ccc678b8f3b62b8e50e9318520d2bffc752eedaf3
+                    x-checker-data:
+                      name: hatch_fancy_pypi_readme
+                      packagetype: bdist_wheel
+                      type: pypi
+                  - *id001
+                  - *id002
+                  - *id003
+                  - *id004
+                  - *id005
 
           - name: python3-babel
             buildsystem: simple
@@ -239,14 +292,11 @@ modules:
                 --no-build-isolation babel
             sources:
               - type: file
-                url: https://files.pythonhosted.org/packages/7d/b2/51899539b6ceeeb420d40ed3cd4b7a40519404f9baf3d4ac99dc413a834b/babel-2.18.0.tar.gz
-                sha256: b80b99a14bd085fcacfa15c9165f651fbb3406e66cc603abf11c5750937c992d
+                url: https://files.pythonhosted.org/packages/32/44/744169ce3677a541439bc9506ef08bd85674e9d6e3895ebe5a87ff65fb7a/babel-2.19.0.tar.gz
+                sha256: fddd2cbbbac7c299af3c2880be23609c331bd94f0912baca6cb0abfe054dfc27
                 x-checker-data:
                   type: pypi
                   name: babel
-                  # FIXME: build implodes on newer versions
-                  versions:
-                    <: '2.19'
 
           # needed by flatpak system_helper
           - name: polkit
@@ -271,8 +321,8 @@ modules:
             sources:
               - type: git
                 url: https://github.com/polkit-org/polkit
-                commit: 9e4894c969eecf26a3ba762f4f7a268aa0fb3e51
-                tag: '127'
+                commit: e6373dc19975d8583568c6cd7025d03e682ca956
+                tag: '128'
                 x-checker-data:
                   type: git
                   tag-pattern: ^([\d.]+)$
