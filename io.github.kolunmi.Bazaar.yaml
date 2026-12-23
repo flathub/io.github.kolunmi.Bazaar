@@ -51,7 +51,7 @@ modules:
     sources:
       - type: git
         url: https://gitlab.gnome.org/World/bazaar.git
-        commit: 8367d53aa6f662335add7d8d38015f4f710db850
+        commit: c81d63404be8834bbab2f4c7a7687f47a19f6e8f
 
     modules:
       - name: libxmlb
